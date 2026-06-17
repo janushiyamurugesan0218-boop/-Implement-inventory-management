@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warehouse Inventory Management System</title>
+    <style>
+        /* CSS Embedded inside HTML */
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #0b0f17;
+            color: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 15px;
+        }
+        h1 { color: #38bdf8; margin: 0; font-size: 28px; }
+        p.subtitle { color: #64748b; margin: 5px 0 0 0; font-size: 14px; }
+        
+        /* High-Level Stock Telemetry Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .metric-card {
+            background-color: #111827;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+        .metric-card h3 { margin: 0 0 10px 0; color: #94a3b8; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .metric-card .value { font-size: 32px; font-weight: bold; color: #f8fafc; }
+
+        /* Dashboard Split Layout Architecture */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 30px;
+        }
+        @media (max-width: 900px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background-color: #111827;
+            border: 1px solid #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            height: fit-content;
+        }
+        h2 { margin-top: 0; font-size: 18px; color: #38bdf8; border-bottom: 1px solid #1e293b; padding-bottom: 10px; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; color: #94a3b8; font-size: 13px; }
+        input, select {
+            width: 100%; padding: 10px; background-color: #0b0f17;
+            border: 1px solid #334155; color: white; border-radius: 6px;
+            box-sizing: border-box; outline: none; font-size: 14px;
+        }
+        
+        button {
+            width: 100%; padding: 12px; background-color: #38bdf8;
+            color: #0b0f17; border: none; border-radius: 6px;
+            font-weight: bold; cursor: pointer; font-size: 14px; transition: background 0.2s;
+        }
+        button:hover { background-color: #0ea5e9; }
+
+        /* Inventory Stock Ledger Table Components */
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;
+        }
+        th, td { padding: 12px; border-bottom: 1px solid #1e293b; }
+        th { color: #94a3b8; font-weight: 600; text-transform: uppercase; font-size: 12px; }
+        tr:hover { background-color: #1e293b50; }
+
+        /* UI Status Indicators */
+        .badge {
+            padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase;
+        }
+        .bg-nominal { background-color: #065f46; color: #34d399; }
+        .bg-critical { background-color: #7f1d1d; color: #f87171; }
+
+        .qty-controls {
+            display: flex;
+            gap: 5px;
+        }
+        .btn-qty {
+            background-color: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 2px 8px; font-size: 12px; border-radius: 4px; width: auto;
+        }
+        .btn-qty:hover { background-color: #334155; }
+        .btn-delete {
+            background-color: transparent; color: #ef4444; border: none; cursor: pointer; font-size: 13px; width: auto; padding: 0;
+        }
+        .btn-delete:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Warehouse Inventory Control</h1>
+            <p class="subtitle">Track supply chain assets, evaluate catalog safety buffers, and log stock adjustment entries.</p>
+        </header>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <h3>Total SKU Varieties</h3>
+                <div class="value" id="totalSkusCount">0</div>
+            </div>
+            <div class="metric-card">
+                <h3>Total Units in Stock</h3>
+                <div class="value" id="totalUnitsCount" style="color: #38bdf8;">0</div>
+            </div>
+            <div class="metric-card">
+                <h3>Critical Stock Alerts</h3>
+                <div class="value" id="lowStockCount" style="color: #ef4444;">0</div>
+            </div>
+        </div>
+
+        <div class="main-layout">
+            <div class="panel">
+                <h2>Ingest New Inventory Item</h2>
+                <form id="inventoryForm">
+                    <div class="form-group">
+                        <label for="itemName">Item Name / SKU Description</label>
+                        <input type="text" id="itemName" placeholder="e.g., Cat6 Ethernet Spool" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="initialQty">Initial Quantity Count</label>
+                        <input type="number" id="initialQty" min="0" placeholder="e.g., 40" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="safetyThreshold">Minimum Safety Threshold</label>
+                        <input type="number" id="safetyThreshold" min="0" placeholder="e.g., 10" required>
+                    </div>
+                    <button type="submit">Log Stock Ingestion</button>
+                </form>
+            </div>
+
+            <div class="panel table-container">
+                <h2>Active Stock Ledger Registry</h2>
+                <table id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>Item Details</th>
+                            <th>Current Stock</th>
+                            <th>Safety Buffer</th>
+                            <th>Status Condition</th>
+                            <th>Actions</th>
+                            <th>Remove</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="inventoryEngine.js"></script>
+</body>
+</html>
